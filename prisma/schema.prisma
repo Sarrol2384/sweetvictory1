@@ -1,0 +1,156 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+// NOTE: SQLite does not support native enums. String fields with fixed values
+// enforced in src/lib/schema.ts and application code.
+
+model Deceased {
+  id        Int    @id @default(autoincrement())
+  tagNo     Int    @unique
+  status    String @default("IN_FRIDGE")
+  paid      Boolean @default(false)
+
+  // Identity
+  fullNames     String
+  idOrBirthCert String?
+  gender        String   @default("UNKNOWN")
+  dateDeceased  DateTime?
+  ageAtDeath    Int?
+  causeOfDeath  String?
+  maritalStatus String?
+
+  // Collection / location
+  collectPlace     String?
+  streetAddress    String?
+  area             String?
+  propertyWithBody String?
+  shelfNr          String?
+
+  // Undertaker / agent
+  removalDoneBy         String?
+  agent                 String?
+  responsibleUndertaker String?
+
+  // Certificates / references
+  wcNr              String?
+  deathCertNr       String?
+  burialOrderNr     String?
+  noticeOfDeathBI   String?
+  abridgedDeathCert Boolean @default(false)
+  cremationOnly     Boolean @default(false)
+
+  // Funeral (for funeral lists report)
+  funeralDate DateTime?
+
+  // Booked in
+  bookedInBy   String?
+  bookedInDate DateTime?
+
+  notes String?
+
+  nextOfKin    NextOfKin[]
+  bookOut      BookOut?
+  movements    BodyMovement[]
+  transfers    Transfer[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model NextOfKin {
+  id         Int      @id @default(autoincrement())
+  deceased   Deceased @relation(fields: [deceasedId], references: [id], onDelete: Cascade)
+  deceasedId Int
+
+  name       String
+  idNr       String?
+  address    String?
+  contactTel String?
+  relation   String?
+
+  createdAt DateTime @default(now())
+}
+
+model BookOut {
+  id         Int      @id @default(autoincrement())
+  deceased   Deceased @relation(fields: [deceasedId], references: [id], onDelete: Cascade)
+  deceasedId Int      @unique
+
+  companyUndertaker   String?
+  bookedInOn          DateTime?
+  bookedOutOn         DateTime?
+  daysIn              Int?
+  companyRep          String?
+  contactNr           String?
+  vehicleRegNr        String?
+  dispatched          Boolean @default(false)
+  bookOutForCremation Boolean @default(false)
+  bookedOutBy         String?
+  notes               String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// transferType: INTERNAL | EXTERNAL
+// status: STARTED | FINALIZED | BOOKED_OUT
+model Transfer {
+  id         Int      @id @default(autoincrement())
+  deceased   Deceased @relation(fields: [deceasedId], references: [id], onDelete: Cascade)
+  deceasedId Int
+
+  transferType   String
+  status         String   @default("STARTED")
+  fromUndertaker String?
+  toUndertaker   String?
+  startedAt      DateTime @default(now())
+  finalizedAt    DateTime?
+  bookedOutAt    DateTime?
+  notes          String?
+  handledBy      String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model BodyMovement {
+  id         Int      @id @default(autoincrement())
+  deceased   Deceased @relation(fields: [deceasedId], references: [id], onDelete: Cascade)
+  deceasedId Int
+
+  movedAt     DateTime @default(now())
+  fromLocation String?
+  toLocation   String?
+  reason       String?
+  handledBy    String?
+  notes        String?
+
+  createdAt DateTime @default(now())
+}
+
+model Undertaker {
+  id   Int    @id @default(autoincrement())
+  name String @unique
+}
+
+model Agent {
+  id   Int    @id @default(autoincrement())
+  name String @unique
+}
+
+model Client {
+  id   Int    @id @default(autoincrement())
+  name String @unique
+}
+
+model CollectPlace {
+  id   Int    @id @default(autoincrement())
+  name String @unique
+}
