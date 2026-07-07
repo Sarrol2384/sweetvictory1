@@ -31,7 +31,7 @@ npm run db:seed    # optional demo data
 npm run dev
 ```
 
-3. Open **http://localhost:3000** and sign in with a user created in Supabase → Authentication.
+3. Open **http://localhost:3012** and sign in with a user created in Supabase → Authentication.
 
 ---
 

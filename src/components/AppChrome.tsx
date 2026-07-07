@@ -7,15 +7,12 @@ export function AppChrome({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const bare =
     pathname === "/login" ||
-    pathname.startsWith("/auth");
-
-  if (bare) {
-    return <>{children}</>;
-  }
+    (pathname != null && pathname.startsWith("/auth"));
+  const showSidebar = pathname != null && !bare;
 
   return (
     <div className="flex min-h-screen">
-      <Sidebar />
+      {showSidebar && <Sidebar />}
       <main className="flex-1 overflow-x-hidden">{children}</main>
     </div>
   );

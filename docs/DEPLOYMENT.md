@@ -26,7 +26,7 @@ npm run db:seed   # optional — staging/demo only, not for production
 3. **Authentication** → **URL configuration** → set **Site URL** to your Vercel URL (e.g. `https://your-app.vercel.app`).
 4. Add redirect URL: `https://your-app.vercel.app/auth/callback`
 
-For local dev add: `http://localhost:3000/auth/callback`
+For local dev add: `http://localhost:3012/auth/callback`
 
 ---
 
@@ -78,6 +78,6 @@ Not configured yet. When ready, add to Vercel env:
 2. `npm install`
 3. `npx prisma migrate deploy`
 4. `npm run db:seed` (optional)
-5. `npm run dev` → http://localhost:3000 → sign in with a Supabase Auth user.
+5. `npm run dev` → http://localhost:3012 → sign in with a Supabase Auth user.
 
 SQLite is no longer used; the app requires PostgreSQL via Supabase.

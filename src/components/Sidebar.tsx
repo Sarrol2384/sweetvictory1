@@ -24,7 +24,8 @@ const settingsLinks = [
   { href: "/settings/clients", label: "Clients" },
 ];
 
-function isNavActive(pathname: string, href: string): boolean {
+function isNavActive(pathname: string | null, href: string): boolean {
+  if (pathname == null) return false;
   if (href === "/") return pathname === "/";
   if (href === "/deceased/new") return pathname === "/deceased/new";
   if (href === "/deceased") {
