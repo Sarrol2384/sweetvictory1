@@ -31,7 +31,7 @@ npm run db:seed    # optional demo data
 npm run dev
 ```
 
-3. Open **http://localhost:3012** and sign in with a user created in Supabase → Authentication.
+3. Open **http://127.0.0.1:3012/login** and sign in with a user created in Supabase → Authentication.
 
 ---
 
@@ -57,7 +57,7 @@ Build command (automatic): `prisma generate && prisma migrate deploy && next bui
 |--------|---------|
 | `npm run dev` | Development server |
 | `npm run build` | Migrate DB + production build |
-| `npm run db:seed` | Demo data (staging only) |
+| `npm run db:seed` | Optional sample data (local dev only) |
 | `npm run db:migrate` | Create migration locally (`prisma migrate dev`) |
 
 ---

@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { deceasedSchema, bookOutSchema } from "@/lib/schema";
 import { ageFromIdAndDeath, daysBetween } from "@/lib/utils";
+import { requirePermission } from "@/lib/auth/session";
 
 function parseDate(v?: string): Date | null {
   if (!v) return null;
@@ -23,6 +24,8 @@ async function nextTagNo(): Promise<number> {
 export type ActionResult = { ok: boolean; error?: string; id?: number };
 
 export async function createDeceased(raw: Record<string, unknown>): Promise<ActionResult> {
+  const auth = await requirePermission("write");
+  if (!auth.ok) return { ok: false, error: auth.error };
   const parsed = deceasedSchema.safeParse(raw);
   if (!parsed.success) {
     return { ok: false, error: parsed.error.issues[0]?.message ?? "Invalid data" };
@@ -83,6 +86,8 @@ export async function updateDeceased(
   id: number,
   raw: Record<string, unknown>,
 ): Promise<ActionResult> {
+  const auth = await requirePermission("write");
+  if (!auth.ok) return { ok: false, error: auth.error };
   const parsed = deceasedSchema.safeParse(raw);
   if (!parsed.success) {
     return { ok: false, error: parsed.error.issues[0]?.message ?? "Invalid data" };
@@ -157,6 +162,8 @@ export async function updateDeceased(
 }
 
 export async function deleteDeceased(id: number): Promise<void> {
+  const auth = await requirePermission("write");
+  if (!auth.ok) redirect("/deceased");
   await prisma.deceased.delete({ where: { id } });
   revalidatePath("/deceased");
   revalidatePath("/");
@@ -164,6 +171,8 @@ export async function deleteDeceased(id: number): Promise<void> {
 }
 
 export async function bookOut(raw: Record<string, unknown>): Promise<ActionResult> {
+  const auth = await requirePermission("write");
+  if (!auth.ok) return { ok: false, error: auth.error };
   const parsed = bookOutSchema.safeParse(raw);
   if (!parsed.success) {
     return { ok: false, error: parsed.error.issues[0]?.message ?? "Invalid data" };
@@ -222,6 +231,8 @@ export async function bookOut(raw: Record<string, unknown>): Promise<ActionResul
 }
 
 export async function undoBookOut(deceasedId: number): Promise<ActionResult> {
+  const auth = await requirePermission("write");
+  if (!auth.ok) return { ok: false, error: auth.error };
   await prisma.bookOut.deleteMany({ where: { deceasedId } });
   await prisma.deceased.update({
     where: { id: deceasedId },

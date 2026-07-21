@@ -17,23 +17,27 @@ export default async function MovementsPage() {
   }));
 
   return (
-    <div className="mx-auto max-w-6xl px-6 py-8">
-      <header className="mb-6">
+    <div className="flex h-full min-h-0 flex-col px-6 py-6">
+      <header className="mb-4 shrink-0">
         <h1 className="font-serif text-3xl font-bold text-brand-800">Body Movements</h1>
         <p className="mt-1 text-sm text-brand-400">Track movement within the facility.</p>
       </header>
 
-      <div className="grid gap-6 lg:grid-cols-2">
-        <Card className="p-5">
-          <CardHeader title="Add Body Movement" subtitle="Record a new movement" />
-          <div className="px-5 pb-5">
+      <div className="grid min-h-0 flex-1 gap-6 lg:grid-cols-2">
+        <Card className="flex min-h-0 flex-col overflow-hidden lg:max-h-full">
+          <div className="shrink-0">
+            <CardHeader title="Add Body Movement" subtitle="Record a new movement" />
+          </div>
+          <div className="min-h-0 flex-1 overflow-y-auto p-5">
             <MovementForm deceasedOptions={options} />
           </div>
         </Card>
 
-        <Card>
-          <CardHeader title="Recent movements" subtitle={`${movements.length} records`} />
-          <div className="max-h-[480px] divide-y divide-brand-100 overflow-y-auto">
+        <Card className="flex min-h-0 flex-col overflow-hidden">
+          <div className="shrink-0">
+            <CardHeader title="Recent movements" subtitle={`${movements.length} records`} />
+          </div>
+          <div className="min-h-0 flex-1 divide-y divide-brand-100 overflow-y-auto">
             {movements.length === 0 && (
               <p className="px-5 py-8 text-center text-sm text-brand-400">No movements yet.</p>
             )}

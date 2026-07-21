@@ -53,9 +53,11 @@ export function LookupManager({
   };
 
   return (
-    <Card>
-      <CardHeader title={title} subtitle={subtitle} />
-      <div className="space-y-4 p-5">
+    <Card className="flex min-h-0 flex-1 flex-col overflow-hidden">
+      <div className="shrink-0">
+        <CardHeader title={title} subtitle={subtitle} />
+      </div>
+      <div className="shrink-0 space-y-3 border-b border-brand-100 p-5">
         <div className="flex gap-2">
           <Input
             placeholder="New name..."
@@ -67,64 +69,60 @@ export function LookupManager({
             Add
           </Button>
         </div>
-
-        {error && (
-          <p className="text-sm font-medium text-accent-600">{error}</p>
-        )}
-
-        <ul className="divide-y divide-brand-100 rounded-lg border border-brand-100">
-          {rows.length === 0 && (
-            <li className="px-4 py-6 text-center text-sm text-brand-400">No entries yet.</li>
-          )}
-          {rows.map((row) => (
-            <li key={row.id} className="flex items-center gap-2 px-4 py-3">
-              {editingId === row.id ? (
-                <>
-                  <Input
-                    value={editName}
-                    onChange={(e) => setEditName(e.target.value)}
-                    className="flex-1"
-                  />
-                  <Button
-                    type="button"
-                    variant="primary"
-                    onClick={() => handleSave(row.id)}
-                    disabled={isPending}
-                  >
-                    Save
-                  </Button>
-                  <Button type="button" variant="ghost" onClick={() => setEditingId(null)}>
-                    Cancel
-                  </Button>
-                </>
-              ) : (
-                <>
-                  <span className="flex-1 font-medium text-brand-800">{row.name}</span>
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    onClick={() => {
-                      setEditingId(row.id);
-                      setEditName(row.name);
-                    }}
-                  >
-                    Edit
-                  </Button>
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    className="text-accent-600"
-                    onClick={() => handleDelete(row.id)}
-                    disabled={isPending}
-                  >
-                    Delete
-                  </Button>
-                </>
-              )}
-            </li>
-          ))}
-        </ul>
+        {error && <p className="text-sm font-medium text-accent-600">{error}</p>}
       </div>
+      <ul className="min-h-0 flex-1 divide-y divide-brand-100 overflow-y-auto">
+        {rows.length === 0 && (
+          <li className="px-4 py-6 text-center text-sm text-brand-400">No entries yet.</li>
+        )}
+        {rows.map((row) => (
+          <li key={row.id} className="flex items-center gap-2 px-4 py-3">
+            {editingId === row.id ? (
+              <>
+                <Input
+                  value={editName}
+                  onChange={(e) => setEditName(e.target.value)}
+                  className="flex-1"
+                />
+                <Button
+                  type="button"
+                  variant="primary"
+                  onClick={() => handleSave(row.id)}
+                  disabled={isPending}
+                >
+                  Save
+                </Button>
+                <Button type="button" variant="ghost" onClick={() => setEditingId(null)}>
+                  Cancel
+                </Button>
+              </>
+            ) : (
+              <>
+                <span className="flex-1 font-medium text-brand-800">{row.name}</span>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  onClick={() => {
+                    setEditingId(row.id);
+                    setEditName(row.name);
+                  }}
+                >
+                  Edit
+                </Button>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  className="text-accent-600"
+                  onClick={() => handleDelete(row.id)}
+                  disabled={isPending}
+                >
+                  Delete
+                </Button>
+              </>
+            )}
+          </li>
+        ))}
+      </ul>
     </Card>
   );
 }

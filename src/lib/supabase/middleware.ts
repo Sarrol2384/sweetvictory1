@@ -1,7 +1,7 @@
 import { createServerClient, type SetAllCookies } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
-const AUTH_TIMEOUT_MS = 8_000;
+const AUTH_TIMEOUT_MS = 4_000;
 
 function isPublicPath(path: string): boolean {
   return (
@@ -31,6 +31,11 @@ async function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
 export async function updateSession(request: NextRequest) {
   const path = request.nextUrl.pathname;
   const isPublic = isPublicPath(path);
+
+  // Dev: never block page loads on Supabase — auth is enforced on server actions instead.
+  if (process.env.NODE_ENV === "development") {
+    return NextResponse.next({ request });
+  }
 
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;

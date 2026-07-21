@@ -8,37 +8,34 @@ datasource db {
   directUrl = env("DIRECT_URL")
 }
 
-// NOTE: SQLite does not support native enums. String fields with fixed values
-// enforced in src/lib/schema.ts and application code.
+// ---------------------------------------------------------------------------
+// Mortuary core (existing + relations to new modules)
+// ---------------------------------------------------------------------------
 
 model Deceased {
-  id        Int    @id @default(autoincrement())
-  tagNo     Int    @unique
-  status    String @default("IN_FRIDGE")
+  id        Int     @id @default(autoincrement())
+  tagNo     Int     @unique
+  status    String  @default("IN_FRIDGE")
   paid      Boolean @default(false)
 
-  // Identity
   fullNames     String
   idOrBirthCert String?
-  gender        String   @default("UNKNOWN")
+  gender        String    @default("UNKNOWN")
   dateDeceased  DateTime?
   ageAtDeath    Int?
   causeOfDeath  String?
   maritalStatus String?
 
-  // Collection / location
   collectPlace     String?
   streetAddress    String?
   area             String?
   propertyWithBody String?
   shelfNr          String?
 
-  // Undertaker / agent
   removalDoneBy         String?
   agent                 String?
   responsibleUndertaker String?
 
-  // Certificates / references
   wcNr              String?
   deathCertNr       String?
   burialOrderNr     String?
@@ -46,10 +43,8 @@ model Deceased {
   abridgedDeathCert Boolean @default(false)
   cremationOnly     Boolean @default(false)
 
-  // Funeral (for funeral lists report)
   funeralDate DateTime?
 
-  // Booked in
   bookedInBy   String?
   bookedInDate DateTime?
 
@@ -59,6 +54,11 @@ model Deceased {
   bookOut      BookOut?
   movements    BodyMovement[]
   transfers    Transfer[]
+  fridgeChecks FridgeCheck[]
+  barcodes     DeceasedBarcode[]
+  funerals     FuneralArrangement[]
+  funeralItems FuneralItem[]
+  invoices     Invoice[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -99,8 +99,6 @@ model BookOut {
   updatedAt DateTime @updatedAt
 }
 
-// transferType: INTERNAL | EXTERNAL
-// status: STARTED | FINALIZED | BOOKED_OUT
 model Transfer {
   id         Int      @id @default(autoincrement())
   deceased   Deceased @relation(fields: [deceasedId], references: [id], onDelete: Cascade)
@@ -125,7 +123,8 @@ model BodyMovement {
   deceased   Deceased @relation(fields: [deceasedId], references: [id], onDelete: Cascade)
   deceasedId Int
 
-  movedAt     DateTime @default(now())
+  accessId     Int?
+  movedAt      DateTime @default(now())
   fromLocation String?
   toLocation   String?
   reason       String?
@@ -135,9 +134,185 @@ model BodyMovement {
   createdAt DateTime @default(now())
 }
 
+// ---------------------------------------------------------------------------
+// Fridge / shelves / barcodes
+// ---------------------------------------------------------------------------
+
+model FridgeCheck {
+  id           Int       @id @default(autoincrement())
+  accessId     Int       @unique
+  tagNo        Int
+  deceasedId   Int?
+  deceased     Deceased? @relation(fields: [deceasedId], references: [id], onDelete: SetNull)
+  dateIn       DateTime?
+  deceasedName String?
+  undertakerId Int?
+  undertaker   String?
+  doneOn       DateTime?
+  doneBy       String?
+  doneTime     String?
+  daysIn       Int?
+  cremate      Boolean   @default(false)
+  rak          String?
+  notes        String?
+
+  createdAt DateTime @default(now())
+
+  @@index([tagNo])
+  @@index([doneOn])
+}
+
+model Shelf {
+  id        Int     @id @default(autoincrement())
+  accessId  Int     @unique
+  stand     String?
+  shelf     String?
+  createdAt DateTime @default(now())
+}
+
+model DeceasedBarcode {
+  id            Int       @id @default(autoincrement())
+  accessId      Int?      @unique
+  barcode       String?
+  deceasedCode  String?
+  tagNo         Int?
+  deceasedId    Int?
+  deceased      Deceased? @relation(fields: [deceasedId], references: [id], onDelete: SetNull)
+  deceasedName  String?
+  collectPlace  String?
+  company       String?
+  bookedIn      Boolean?
+  createdOn     DateTime?
+  createdBy     String?
+
+  createdAt DateTime @default(now())
+
+  @@index([tagNo])
+}
+
+// ---------------------------------------------------------------------------
+// Cremations / funerals
+// ---------------------------------------------------------------------------
+
+model Cremation {
+  id               Int       @id @default(autoincrement())
+  accessId         Int       @unique
+  fullNames        String?
+  idNr             String?
+  tagNo            Int?
+  dateOfCremation  DateTime?
+  dateSent         DateTime?
+  certificateNr    String?
+  ashCollectedOn   DateTime?
+  ashCollectedBy   String?
+  ashReceivedOn    DateTime?
+  notes            String?
+  contactNr        String?
+  coffinType       String?
+  deliveredBy      String?
+  responsibleUt    String?
+  deathCert        Boolean?
+  burialOrder      Boolean?
+  allDocsRcvd      Boolean?
+  deliveredOn      DateTime?
+  tripDate         DateTime?
+  sentTo           String?
+  isSent           Boolean?
+  sunRise          DateTime?
+  sunSet           DateTime?
+  yearId           Int?
+  rawJson          String?
+
+  createdAt DateTime @default(now())
+
+  @@index([tagNo])
+}
+
+model FuneralArrangement {
+  id                   Int       @id @default(autoincrement())
+  accessId             Int       @unique
+  tagNo                Int?
+  deceasedId           Int?
+  deceased             Deceased? @relation(fields: [deceasedId], references: [id], onDelete: SetNull)
+  deceasedName         String?
+  dateOfDeath          DateTime?
+  causeOfDeath         String?
+  responsibleUndertaker String?
+  bodyPrep             String?
+  homeAddress          String?
+  homeServiceTime      String?
+  serviceType          String?
+  serviceDate          DateTime?
+  cemetery             String?
+  graveType            String?
+  graveDocuments       String?
+  funeralDate          DateTime?
+  allArranged          Boolean?
+  dateIn               DateTime?
+  notes                String?
+  churchAddress        String?
+  serviceAt            String?
+  churchServiceTime    String?
+  yearId               Int?
+
+  createdAt DateTime @default(now())
+
+  @@index([tagNo])
+}
+
+model FuneralItem {
+  id          Int       @id @default(autoincrement())
+  accessId    Int       @unique
+  tagNo       Int?
+  deceasedId  Int?
+  deceased    Deceased? @relation(fields: [deceasedId], references: [id], onDelete: SetNull)
+  itemId      Int?
+  itemService String?
+  price       Float?
+  serviceDate DateTime?
+
+  createdAt DateTime @default(now())
+}
+
+model Cemetery {
+  id        Int     @id @default(autoincrement())
+  accessId  Int     @unique
+  name      String
+  createdAt DateTime @default(now())
+}
+
+model GraveType {
+  id        Int     @id @default(autoincrement())
+  accessId  Int     @unique
+  name      String
+  unitPrice Float?
+  createdAt DateTime @default(now())
+}
+
+model ServiceType {
+  id        Int     @id @default(autoincrement())
+  accessId  Int     @unique
+  name      String
+  createdAt DateTime @default(now())
+}
+
+model CoffinType {
+  id        Int     @id @default(autoincrement())
+  accessId  Int     @unique
+  name      String
+  unitPrice Float?
+  createdAt DateTime @default(now())
+}
+
+// ---------------------------------------------------------------------------
+// Simple lookups (existing UI)
+// ---------------------------------------------------------------------------
+
 model Undertaker {
-  id   Int    @id @default(autoincrement())
-  name String @unique
+  id       Int     @id @default(autoincrement())
+  accessId Int?    @unique
+  name     String  @unique
+  shortName String?
 }
 
 model Agent {
@@ -153,4 +328,654 @@ model Client {
 model CollectPlace {
   id   Int    @id @default(autoincrement())
   name String @unique
+}
+
+// ---------------------------------------------------------------------------
+// Org / geo / reference
+// ---------------------------------------------------------------------------
+
+model Customer {
+  id        Int     @id @default(autoincrement())
+  accessId  Int     @unique
+  company   String?
+  lastName  String?
+  firstName String?
+  email     String?
+  jobTitle  String?
+  businessPhone String?
+  homePhone String?
+  mobilePhone String?
+  faxNumber String?
+  address   String?
+  city      String?
+  stateProvince String?
+  postalCode String?
+  country   String?
+  webPage   String?
+  notes     String?
+  shortName String?
+
+  createdAt DateTime @default(now())
+}
+
+model CollectPlaceRef {
+  id        Int     @id @default(autoincrement())
+  accessId  Int     @unique
+  name      String
+  typeId    Int?
+  entryDate DateTime?
+}
+
+model CollectPlaceType {
+  id        Int     @id @default(autoincrement())
+  accessId  Int     @unique
+  name      String
+  entryDate DateTime?
+}
+
+model CollectArea {
+  id        Int     @id @default(autoincrement())
+  accessId  Int     @unique
+  name      String
+  districts String?
+  entryDate DateTime?
+}
+
+model PolisAgent {
+  id        Int     @id @default(autoincrement())
+  accessId  Int     @unique
+  area      String?
+  company   String?
+  firstName String?
+  surname   String?
+  refCode   String?
+  address   String?
+  landLine  String?
+  cellNr    String?
+  email     String?
+  startDate DateTime?
+  notes     String?
+}
+
+model Branch {
+  id        Int     @id @default(autoincrement())
+  accessId  Int     @unique
+  name      String?
+  manager   String?
+  address   String?
+  postCode  String?
+  phone     String?
+  cell      String?
+  email     String?
+  notes     String?
+  district  String?
+  province  String?
+}
+
+model Insurer {
+  id           Int     @id @default(autoincrement())
+  accessId     Int     @unique
+  name         String?
+  insurerNr    String?
+  insurerClass String?
+  insurerType  String?
+}
+
+model SentToOption {
+  id       Int    @id @default(autoincrement())
+  accessId Int    @unique
+  name     String
+}
+
+model Building {
+  id       Int     @id @default(autoincrement())
+  accessId Int     @unique
+  block    String?
+}
+
+model FuelSupplier {
+  id          Int     @id @default(autoincrement())
+  accessId    Int     @unique
+  name        String?
+  contactName String?
+  address     String?
+  city        String?
+  phone       String?
+  email       String?
+  notes       String?
+  stationId   String?
+}
+
+model CompanyInfo {
+  id              Int     @id @default(autoincrement())
+  accessId        Int     @unique
+  companyName     String?
+  address         String?
+  city            String?
+  phone           String?
+  email           String?
+  vatNr           String?
+  registrationNr  String?
+  bankingDetails  String?
+  rawJson         String?
+}
+
+model CustomerType {
+  id       Int    @id @default(autoincrement())
+  accessId Int    @unique
+  name     String
+}
+
+model District {
+  id       Int    @id @default(autoincrement())
+  accessId Int    @unique
+  name     String
+}
+
+model Province {
+  id       Int    @id @default(autoincrement())
+  accessId Int    @unique
+  name     String
+}
+
+model Period {
+  id       Int     @id @default(autoincrement())
+  accessId Int     @unique
+  rawJson  String?
+}
+
+model TransactYear {
+  id       Int     @id @default(autoincrement())
+  accessId Int     @unique
+  rawJson  String?
+}
+
+model MonthList {
+  id       Int     @id @default(autoincrement())
+  accessId Int     @unique
+  rawJson  String?
+}
+
+model ProductCategory {
+  id       Int     @id @default(autoincrement())
+  accessId Int     @unique
+  name     String?
+  rawJson  String?
+}
+
+model TownProvince {
+  id       Int     @id @default(autoincrement())
+  accessId Int     @unique
+  rawJson  String?
+}
+
+model DistrictArea {
+  id       Int     @id @default(autoincrement())
+  accessId Int     @unique
+  rawJson  String?
+}
+
+model Suburb {
+  id       Int     @id @default(autoincrement())
+  accessId Int     @unique
+  name     String?
+  rawJson  String?
+}
+
+model UiString {
+  id       Int     @id @default(autoincrement())
+  accessId Int     @unique
+  rawJson  String?
+}
+
+model Shipper {
+  id       Int     @id @default(autoincrement())
+  accessId Int     @unique
+  rawJson  String?
+}
+
+model Supplier {
+  id       Int     @id @default(autoincrement())
+  accessId Int     @unique
+  rawJson  String?
+}
+
+model OrderStatus {
+  id       Int     @id @default(autoincrement())
+  accessId Int     @unique
+  rawJson  String?
+}
+
+model OrderDetailStatus {
+  id       Int     @id @default(autoincrement())
+  accessId Int     @unique
+  rawJson  String?
+}
+
+model OrderTaxStatus {
+  id       Int     @id @default(autoincrement())
+  accessId Int     @unique
+  rawJson  String?
+}
+
+model PurchaseOrderStatus {
+  id       Int     @id @default(autoincrement())
+  accessId Int     @unique
+  rawJson  String?
+}
+
+model SalesReportDef {
+  id       Int     @id @default(autoincrement())
+  accessId Int     @unique
+  rawJson  String?
+}
+
+model VisitType {
+  id       Int     @id @default(autoincrement())
+  accessId Int     @unique
+  rawJson  String?
+}
+
+model UserProfile {
+  id       Int     @id @default(autoincrement())
+  accessId Int     @unique
+  rawJson  String?
+}
+
+model Privilege {
+  id       Int     @id @default(autoincrement())
+  accessId Int     @unique
+  rawJson  String?
+}
+
+model EmployeePosition {
+  id       Int     @id @default(autoincrement())
+  accessId Int     @unique
+  rawJson  String?
+}
+
+model EmployeePrivilege {
+  id       Int     @id @default(autoincrement())
+  accessId Int     @unique
+  rawJson  String?
+}
+
+model Widget {
+  id       Int     @id @default(autoincrement())
+  accessId Int     @unique
+  rawJson  String?
+}
+
+model AccessLevel {
+  id       Int     @id @default(autoincrement())
+  accessId Int     @unique
+  rawJson  String?
+}
+
+model LegacyStatus {
+  id       Int     @id @default(autoincrement())
+  accessId Int     @unique
+  rawJson  String?
+}
+
+model LegacyAdminSetting {
+  id       Int     @id @default(autoincrement())
+  accessId Int     @unique
+  rawJson  String?
+}
+
+// ---------------------------------------------------------------------------
+// POLIS
+// ---------------------------------------------------------------------------
+
+model PolicyHolder {
+  id            Int       @id @default(autoincrement())
+  accessId      Int       @unique
+  firstNames    String?
+  surname       String?
+  address       String?
+  idNr          String?
+  dateOfBirth   DateTime?
+  nationality   String?
+  birthCountry  String?
+  resideCountry String?
+  category      String?
+  occupation    String?
+  email         String?
+  fundSource    String?
+  city          String?
+  postalCode    String?
+  province      String?
+  homeTel       String?
+  workTel       String?
+  cellNr        String?
+  status        String?
+  entryDate     DateTime?
+  coverStart    DateTime?
+  agentPolNr    String?
+  schemeCode    String?
+  notes         String?
+  svfPolNr      String?
+  statusDate    DateTime?
+  branch        String?
+  age           Int?
+  hasSpouse     Boolean?
+  hasDepend     Boolean?
+  agentId       Int?
+
+  spouses       PolicySpouse[]
+  beneficiaries PolicyBeneficiary[]
+  agentLinks    PolicyAgentLink[]
+  dependants    PolicyDependant[]
+  payments      Payment[]
+  clientPolicies ClientPolicy[]
+  over21        Over21Record[]
+
+  createdAt DateTime @default(now())
+}
+
+model PolicySpouse {
+  id             Int          @id @default(autoincrement())
+  accessPolId    Int
+  policyHolderId Int
+  policyHolder   PolicyHolder @relation(fields: [policyHolderId], references: [id], onDelete: Cascade)
+  firstNames     String?
+  surname        String?
+  idNr           String?
+  dateOfBirth    DateTime?
+  relationship   String?
+  address        String?
+  city           String?
+  postalCode     String?
+  province       String?
+  homeTel        String?
+  workTel        String?
+  cell           String?
+  email          String?
+  age            Int?
+  status         String?
+  notes          String?
+  accessSpouseId Int?
+
+  @@index([accessPolId])
+}
+
+model PolicyBeneficiary {
+  id             Int          @id @default(autoincrement())
+  accessPolId    Int
+  policyHolderId Int
+  policyHolder   PolicyHolder @relation(fields: [policyHolderId], references: [id], onDelete: Cascade)
+  surname        String?
+  firstNames     String?
+  address        String?
+  idNr           String?
+  dateOfBirth    DateTime?
+  city           String?
+  postalCode     String?
+  province       String?
+  homeTel        String?
+  cellNr         String?
+  workTel        String?
+  email          String?
+  occupation     String?
+  age            Int?
+  status         String?
+  notes          String?
+
+  @@index([accessPolId])
+}
+
+model PolicyAgentLink {
+  id             Int          @id @default(autoincrement())
+  accessId       Int          @unique
+  accessPolId    Int?
+  policyHolderId Int?
+  policyHolder   PolicyHolder? @relation(fields: [policyHolderId], references: [id], onDelete: SetNull)
+  agentId        Int?
+  deceased       Boolean?
+  premPaid       Boolean?
+  lapsed         Boolean?
+  claimSubmitted Boolean?
+  waitForPayment Boolean?
+  claimPaid      Boolean?
+}
+
+model PolicyDependant {
+  id             Int          @id @default(autoincrement())
+  accessId       Int
+  slot           Int
+  policyHolderId Int
+  policyHolder   PolicyHolder @relation(fields: [policyHolderId], references: [id], onDelete: Cascade)
+  firstName      String?
+  surname        String?
+  idNr           String?
+  dateOfBirth    DateTime?
+  status         String?
+  age            Int?
+  student        Boolean?
+  inUse          Boolean?
+  notes          String?
+
+  @@unique([accessId, slot])
+  @@index([policyHolderId])
+}
+
+model PremieCategory {
+  id        Int     @id @default(autoincrement())
+  accessId  Int     @unique
+  catCode   String?
+  name      String?
+  ageGroup  String?
+}
+
+model Premie {
+  id             Int     @id @default(autoincrement())
+  accessId       Int     @unique
+  memberCategory String?
+  premieCode     String?
+  description    String?
+  coverAmt       Float?
+  premieAmt      Float?
+  riskPremie     Float?
+  ageStart       Int?
+  ageEnd         Int?
+  funeralCover   Boolean?
+}
+
+model ClientPolicy {
+  id             Int           @id @default(autoincrement())
+  accessId       Int           @unique
+  premieId       Int?
+  svfPol         String?
+  category       String?
+  customerId     Int?
+  accessPolId    Int?
+  policyHolderId Int?
+  policyHolder   PolicyHolder? @relation(fields: [policyHolderId], references: [id], onDelete: SetNull)
+  riskPremie     Float?
+  coverAmt       Float?
+  premie         Float?
+  entryDate      DateTime?
+  funeralCover   Boolean?
+  notes          String?
+}
+
+model Over21Record {
+  id             Int           @id @default(autoincrement())
+  accessId       Int           @unique
+  svfPolNr       String?
+  customerId     Int?
+  accessPolId    Int?
+  policyHolderId Int?
+  policyHolder   PolicyHolder? @relation(fields: [policyHolderId], references: [id], onDelete: SetNull)
+  mainMember     String?
+  agentPolNr     String?
+  dependant      String?
+  dependantId    String?
+  age            Int?
+  notes          String?
+}
+
+// ---------------------------------------------------------------------------
+// Billing
+// ---------------------------------------------------------------------------
+
+model ItemService {
+  id          Int     @id @default(autoincrement())
+  accessId    Int     @unique
+  itemCode    String?
+  barCode     String?
+  name        String?
+  description String?
+  cost        Float?
+  unitQty     Float?
+  categoryId  Int?
+  vatable     Boolean?
+}
+
+model Invoice {
+  id           Int       @id @default(autoincrement())
+  accessId     Int       @unique
+  tagNo        Int?
+  deceasedId   Int?
+  deceased     Deceased? @relation(fields: [deceasedId], references: [id], onDelete: SetNull)
+  invoiceDate  DateTime?
+  dueDate      DateTime?
+  employeeId   Int?
+  customerId   Int?
+  notes        String?
+  removalBy    String?
+  lines        InvoiceLine[]
+
+  createdAt DateTime @default(now())
+}
+
+model InvoiceLine {
+  id         Int     @id @default(autoincrement())
+  accessId   Int     @unique
+  invoiceId  Int
+  invoice    Invoice @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+  itemId     Int?
+  quantity   Float?
+  unitPrice  Float?
+  discount   Float?
+  tax        Float?
+  notes      String?
+  trackingNr String?
+}
+
+model PaymentMethod {
+  id          Int     @id @default(autoincrement())
+  accessId    Int     @unique
+  name        String?
+  creditCard  Boolean?
+}
+
+model PaymentTerm {
+  id       Int     @id @default(autoincrement())
+  accessId Int     @unique
+  name     String?
+}
+
+model Payment {
+  id             Int           @id @default(autoincrement())
+  accessId       Int           @unique
+  accessPolId    Int?
+  policyHolderId Int?
+  policyHolder   PolicyHolder? @relation(fields: [policyHolderId], references: [id], onDelete: SetNull)
+  customerId     Int?
+  amount         Float?
+  discount       Float?
+  paymentDate    DateTime?
+  receiptNr      String?
+  paymentMethodId Int?
+  premieId       Int?
+  agentId        Int?
+  policyNo       String?
+  notes          String?
+  feeYear        Int?
+  feeMonth       Int?
+  rawJson        String?
+}
+
+model BillCoinEntry {
+  id       Int     @id @default(autoincrement())
+  accessId Int     @unique
+  rawJson  String?
+}
+
+model ReceivingRange {
+  id        Int       @id @default(autoincrement())
+  accessId  Int       @unique
+  rangeStart Int?
+  rangeEnd   Int?
+  yearId     Int?
+  printed    Boolean?
+  printedOn  DateTime?
+  createdOn  DateTime?
+}
+
+// ---------------------------------------------------------------------------
+// Ops / legacy admin (no Access passwords)
+// ---------------------------------------------------------------------------
+
+model LegacyAuditEvent {
+  id         Int       @id @default(autoincrement())
+  accessId   Int       @unique
+  tableName  String?
+  fieldName  String?
+  recordId   String?
+  oldValue   String?
+  newValue   String?
+  changeDate DateTime?
+  changeBy   String?
+}
+
+model ScheduleEntry {
+  id          Int       @id @default(autoincrement())
+  accessId    Int       @unique
+  schedType   String?
+  nokName     String?
+  bookingDate DateTime?
+  bookingTime String?
+  typeId      Int?
+  deceasedName String?
+  undertaker  String?
+  status      String?
+  notes       String?
+}
+
+model LegacyEmployee {
+  id         Int     @id @default(autoincrement())
+  accessId   Int     @unique
+  firstName  String?
+  lastName   String?
+  address    String?
+  city       String?
+  phone      String?
+  cell       String?
+  email      String?
+  jobTitle   String?
+  idNumber   String?
+  startDate  DateTime?
+  shortName  String?
+  status     String?
+  department String?
+  // banking fields intentionally omitted from import
+}
+
+model LegacyUser {
+  id          Int     @id @default(autoincrement())
+  accessId    Int?    @unique
+  userName    String  @unique
+  active      Boolean?
+  accessLevel String?
+  employeeId  Int?
+  // PWD never imported
+}
+
+model LegacyLoginSession {
+  id       Int     @id @default(autoincrement())
+  accessId Int     @unique
+  rawJson  String?
 }

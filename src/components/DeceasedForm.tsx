@@ -3,11 +3,12 @@
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "next/navigation";
-import { useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
 import { deceasedSchema, type DeceasedFormValues } from "@/lib/schema";
 import { createDeceased, updateDeceased } from "@/app/actions";
 import { FormRow, Input, Select, Textarea, FieldGroup } from "@/components/ui/Field";
 import { Button } from "@/components/ui/Button";
+import { ageFromIdAndDeath } from "@/lib/utils";
 
 type Lookups = {
   undertakers: string[];
@@ -33,6 +34,8 @@ export function DeceasedForm({
   const {
     register,
     handleSubmit,
+    watch,
+    setValue,
     formState: { errors },
   } = useForm<DeceasedFormValues>({
     resolver: zodResolver(deceasedSchema),
@@ -43,6 +46,15 @@ export function DeceasedForm({
       ...defaultValues,
     },
   });
+
+  const idOrBirthCert = watch("idOrBirthCert");
+  const dateDeceased = watch("dateDeceased");
+
+  useEffect(() => {
+    const age = ageFromIdAndDeath(idOrBirthCert, dateDeceased);
+    if (age == null) return;
+    setValue("ageAtDeath", age, { shouldDirty: true, shouldValidate: true });
+  }, [idOrBirthCert, dateDeceased, setValue]);
 
   const onSubmit = (values: DeceasedFormValues) => {
     setServerError(null);

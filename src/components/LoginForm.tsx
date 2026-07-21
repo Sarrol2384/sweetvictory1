@@ -24,21 +24,27 @@ export function LoginForm() {
     setError(null);
     setLoading(true);
 
-    const supabase = createClient();
-    const { error: signInError } = await supabase.auth.signInWithPassword({
-      email,
-      password,
-    });
+    try {
+      const supabase = createClient();
+      const { error: signInError } = await supabase.auth.signInWithPassword({
+        email,
+        password,
+      });
 
-    setLoading(false);
+      if (signInError) {
+        setError(signInError.message);
+        return;
+      }
 
-    if (signInError) {
-      setError(signInError.message);
-      return;
+      router.push(next);
+      router.refresh();
+    } catch {
+      setError(
+        "Cannot reach Supabase. Check your internet connection and that NEXT_PUBLIC_SUPABASE_URL in .env matches your live Supabase project.",
+      );
+    } finally {
+      setLoading(false);
     }
-
-    router.push(next);
-    router.refresh();
   };
 
   return (

@@ -20,26 +20,28 @@ export default async function TransfersPage() {
   }));
 
   return (
-    <div className="mx-auto max-w-6xl px-6 py-8">
-      <header className="mb-6">
+    <div className="flex h-full min-h-0 flex-col px-6 py-6">
+      <header className="mb-4 shrink-0">
         <h1 className="font-serif text-3xl font-bold text-brand-800">Transfers</h1>
         <p className="mt-1 text-sm text-brand-400">
           Internal and external takeovers between undertakers.
         </p>
       </header>
 
-      <div className="mb-6 grid gap-6 lg:grid-cols-2">
-        <Card className="p-5">
+      <div className="mb-4 shrink-0 lg:max-w-xl">
+        <Card className="overflow-hidden">
           <CardHeader title="Start Internal / External T/Over" />
-          <div className="px-5 pb-5">
+          <div className="p-5">
             <StartTransferForm deceasedOptions={options} undertakers={lookups.undertakers} />
           </div>
         </Card>
       </div>
 
-      <Card>
-        <CardHeader title="Transfer log" subtitle={`${transfers.length} records`} />
-        <div className="divide-y divide-brand-100">
+      <Card className="flex min-h-0 flex-1 flex-col overflow-hidden">
+        <div className="shrink-0">
+          <CardHeader title="Transfer log" subtitle={`${transfers.length} records`} />
+        </div>
+        <div className="min-h-0 flex-1 divide-y divide-brand-100 overflow-y-auto">
           {transfers.length === 0 && (
             <p className="px-5 py-8 text-center text-sm text-brand-400">No transfers yet.</p>
           )}

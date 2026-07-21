@@ -73,6 +73,9 @@ export default async function DeceasedDetailPage({
           {deceased.cremationOnly && <Badge tone="purple">Cremation Only</Badge>}
         </div>
         <div className="flex flex-wrap gap-2">
+          <LinkButton href={`/invoices/new?deceasedId=${deceased.id}`} variant="outline">
+            New invoice
+          </LinkButton>
           <LinkButton href={`/reports/permission/${deceased.id}`} variant="outline">
             Permission Letter
           </LinkButton>

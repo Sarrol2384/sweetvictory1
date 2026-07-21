@@ -3,7 +3,7 @@
 import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback } from "react";
 import { Input, Select } from "@/components/ui/Field";
-import { Button } from "@/components/ui/Button";
+import { PrintButton } from "@/components/PrintButton";
 
 export function ReportToolbar({ undertakers }: { undertakers: string[] }) {
   const router = useRouter();
@@ -22,7 +22,7 @@ export function ReportToolbar({ undertakers }: { undertakers: string[] }) {
   const report = searchParams.get("report") ?? "fridge";
 
   return (
-    <div className="no-print mb-6 space-y-4 rounded-xl border border-brand-100 bg-white p-4 shadow-card">
+    <div className="no-print space-y-4 rounded-xl border border-brand-100 bg-white p-4 shadow-card">
       <div className="grid grid-cols-1 gap-3 md:grid-cols-3 lg:grid-cols-5">
         <div className="lg:col-span-1">
           <label className="mb-1 block text-xs font-semibold uppercase text-brand-400">Report</label>
@@ -66,9 +66,7 @@ export function ReportToolbar({ undertakers }: { undertakers: string[] }) {
           </Select>
         </div>
         <div className="flex items-end">
-          <Button type="button" variant="primary" className="w-full" onClick={() => window.print()}>
-            Print / Save PDF
-          </Button>
+          <PrintButton className="w-full" variant="primary" />
         </div>
       </div>
     </div>

@@ -20,8 +20,8 @@ export default async function PaidStatusPage({
   const unpaidCount = rows.filter((r) => !r.paid).length;
 
   return (
-    <div className="mx-auto max-w-5xl px-6 py-8">
-      <header className="mb-6 flex flex-wrap items-end justify-between gap-4">
+    <div className="flex h-full min-h-0 flex-col px-6 py-6">
+      <header className="mb-4 flex shrink-0 flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="font-serif text-3xl font-bold text-brand-800">Update Paid Status</h1>
           <p className="mt-1 text-sm text-brand-400">
@@ -44,20 +44,22 @@ export default async function PaidStatusPage({
         </div>
       </header>
 
-      <Card>
-        <CardHeader title="Payment status" subtitle="Click to toggle paid / unpaid" />
-        <div className="overflow-x-auto">
+      <Card className="flex min-h-0 flex-1 flex-col overflow-hidden">
+        <div className="shrink-0">
+          <CardHeader title="Payment status" subtitle="Click to toggle paid / unpaid" />
+        </div>
+        <div className="min-h-0 flex-1 overflow-auto">
           <table className="w-full text-left text-sm">
-            <thead>
-              <tr className="border-b border-brand-100 bg-brand-50 text-xs uppercase text-brand-500">
-                <th className="px-4 py-3">Tag</th>
-                <th className="px-4 py-3">Name</th>
-                <th className="px-4 py-3">Undertaker</th>
-                <th className="px-4 py-3">Status</th>
-                <th className="px-4 py-3">Paid</th>
+            <thead className="sticky top-0 z-10 border-b border-brand-100 bg-brand-50 text-xs uppercase text-brand-500 shadow-sm">
+              <tr>
+                <th className="bg-brand-50 px-4 py-3">Tag</th>
+                <th className="bg-brand-50 px-4 py-3">Name</th>
+                <th className="bg-brand-50 px-4 py-3">Undertaker</th>
+                <th className="bg-brand-50 px-4 py-3">Status</th>
+                <th className="bg-brand-50 px-4 py-3">Paid</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-brand-100">
+            <tbody className="divide-y divide-brand-100 bg-white">
               {rows.map((d) => (
                 <tr key={d.id} className="hover:bg-brand-50">
                   <td className="px-4 py-3 font-mono font-bold text-amber-800">{d.tagNo}</td>

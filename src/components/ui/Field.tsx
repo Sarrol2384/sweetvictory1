@@ -47,17 +47,22 @@ export function FormRow({
   htmlFor,
   error,
   className,
+  required,
   children,
 }: {
   label: string;
   htmlFor?: string;
   error?: string;
   className?: string;
+  required?: boolean;
   children: React.ReactNode;
 }) {
   return (
     <div className={className}>
-      <FieldLabel htmlFor={htmlFor}>{label}</FieldLabel>
+      <FieldLabel htmlFor={htmlFor}>
+        {label}
+        {required ? <span className="text-accent-600"> *</span> : null}
+      </FieldLabel>
       {children}
       {error && <p className="mt-1 text-xs font-medium text-accent-600">{error}</p>}
     </div>
@@ -71,12 +76,14 @@ export function FieldGroup({
   title: string;
   children: React.ReactNode;
 }) {
+  // Use a section + heading instead of fieldset/legend — browsers often draw
+  // the fieldset border through the middle of the legend text.
   return (
-    <fieldset className="rounded-xl border border-brand-100 bg-white p-5 shadow-card">
-      <legend className="px-2 font-serif text-base font-semibold text-accent-600">
+    <section className="rounded-xl border border-brand-100 bg-white p-5 shadow-card">
+      <h3 className="mb-4 font-serif text-base font-semibold text-accent-600">
         {title}
-      </legend>
-      <div className="mt-2 grid grid-cols-1 gap-4 md:grid-cols-2">{children}</div>
-    </fieldset>
+      </h3>
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">{children}</div>
+    </section>
   );
 }
