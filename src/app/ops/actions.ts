@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import type { ActionResult } from "@/app/actions";
+import { requirePermission } from "@/lib/auth/session";
 
 function parseDate(v?: string): Date | null {
   if (!v) return null;
@@ -11,6 +12,8 @@ function parseDate(v?: string): Date | null {
 }
 
 export async function togglePaid(deceasedId: number, paid: boolean): Promise<ActionResult> {
+  const auth = await requirePermission("write");
+  if (!auth.ok) return { ok: false, error: auth.error };
   await prisma.deceased.update({ where: { id: deceasedId }, data: { paid } });
   revalidatePath("/paid");
   revalidatePath("/deceased");
@@ -19,6 +22,8 @@ export async function togglePaid(deceasedId: number, paid: boolean): Promise<Act
 }
 
 export async function createMovement(raw: Record<string, unknown>): Promise<ActionResult> {
+  const auth = await requirePermission("write");
+  if (!auth.ok) return { ok: false, error: auth.error };
   const deceasedId = Number(raw.deceasedId);
   if (!deceasedId) return { ok: false, error: "Deceased is required" };
 
@@ -40,6 +45,8 @@ export async function createMovement(raw: Record<string, unknown>): Promise<Acti
 }
 
 export async function startTransfer(raw: Record<string, unknown>): Promise<ActionResult> {
+  const auth = await requirePermission("write");
+  if (!auth.ok) return { ok: false, error: auth.error };
   const deceasedId = Number(raw.deceasedId);
   if (!deceasedId) return { ok: false, error: "Deceased is required" };
 
@@ -61,6 +68,8 @@ export async function startTransfer(raw: Record<string, unknown>): Promise<Actio
 }
 
 export async function finalizeTransfer(transferId: number): Promise<ActionResult> {
+  const auth = await requirePermission("write");
+  if (!auth.ok) return { ok: false, error: auth.error };
   await prisma.transfer.update({
     where: { id: transferId },
     data: { status: "FINALIZED", finalizedAt: new Date() },
@@ -70,6 +79,8 @@ export async function finalizeTransfer(transferId: number): Promise<ActionResult
 }
 
 export async function bookOutExternalTransfer(transferId: number): Promise<ActionResult> {
+  const auth = await requirePermission("write");
+  if (!auth.ok) return { ok: false, error: auth.error };
   const t = await prisma.transfer.update({
     where: { id: transferId },
     data: { status: "BOOKED_OUT", bookedOutAt: new Date(), finalizedAt: new Date() },

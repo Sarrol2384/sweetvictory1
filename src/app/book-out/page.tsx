@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { getDeceasedList } from "@/lib/data";
 import { Card, CardHeader } from "@/components/ui/Card";
-import { formatDateShort, daysBetween } from "@/lib/utils";
+import { daysBetween } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
 
@@ -9,20 +9,22 @@ export default async function BookOutIndexPage() {
   const rows = await getDeceasedList({ status: "IN_FRIDGE" });
 
   return (
-    <div className="mx-auto max-w-5xl px-6 py-8">
-      <header className="mb-6">
+    <div className="flex h-full min-h-0 flex-col px-6 py-6">
+      <header className="mb-4 shrink-0">
         <h1 className="font-serif text-3xl font-bold text-brand-800">Book Out Body</h1>
         <p className="mt-1 text-sm text-brand-400">
           Select a body currently in the fridge to record dispatch.
         </p>
       </header>
 
-      <Card>
-        <CardHeader
-          title="Bodies in Fridge"
-          subtitle={`${rows.length} available for book-out`}
-        />
-        <div className="divide-y divide-brand-100">
+      <Card className="flex min-h-0 flex-1 flex-col overflow-hidden">
+        <div className="shrink-0">
+          <CardHeader
+            title="Bodies in Fridge"
+            subtitle={`${rows.length} available for book-out`}
+          />
+        </div>
+        <div className="min-h-0 flex-1 divide-y divide-brand-100 overflow-y-auto">
           {rows.length === 0 && (
             <p className="px-5 py-10 text-center text-sm text-brand-400">
               No bodies in the fridge. All records are booked out.

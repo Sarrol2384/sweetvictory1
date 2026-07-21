@@ -41,17 +41,19 @@ export default async function ReportsPage({
   const lookups = await getLookups();
 
   return (
-    <div className="mx-auto max-w-6xl px-6 py-8">
-      <div className="no-print mb-2">
+    <div className="mx-auto flex h-full min-h-0 w-full max-w-6xl flex-col px-6 py-6">
+      <div className="no-print mb-4 shrink-0">
         <h1 className="font-serif text-3xl font-bold text-brand-800">Reports</h1>
         <p className="mt-1 text-sm text-brand-400">
-          Branded, print-ready registers. Use your browser&apos;s print dialog to save as PDF.
+          Branded, print-ready registers. Open print preview, then print or save as PDF.
         </p>
       </div>
 
-      <ReportToolbar undertakers={lookups.undertakers} />
+      <div className="no-print mb-4 shrink-0">
+        <ReportToolbar undertakers={lookups.undertakers} />
+      </div>
 
-      <div className="print-container rounded-xl border border-brand-100 bg-white p-6 shadow-card">
+      <div className="print-container min-h-0 flex-1 overflow-auto rounded-xl border border-brand-100 bg-white p-6 shadow-card">
         {report === "fridge" && <FridgeReport filters={filters} />}
         {report === "bookedout" && <BookedOutReport filters={filters} />}
         {report === "funeral" && <FuneralReport filters={filters} />}

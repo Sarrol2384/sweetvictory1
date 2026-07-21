@@ -26,8 +26,8 @@ export default async function RegisterPage({
   const [rows, lookups] = await Promise.all([getDeceasedList(filters), getLookups()]);
 
   return (
-    <div className="mx-auto max-w-7xl px-6 py-8">
-      <header className="mb-6 flex flex-wrap items-end justify-between gap-4">
+    <div className="flex h-full min-h-0 flex-col px-6 py-6">
+      <header className="mb-4 flex shrink-0 flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="font-serif text-3xl font-bold text-brand-800">Mortuary Register</h1>
           <p className="mt-1 text-sm text-brand-400">
@@ -39,28 +39,28 @@ export default async function RegisterPage({
         </LinkButton>
       </header>
 
-      <Card className="mb-5 p-4">
+      <Card className="mb-4 shrink-0 p-4">
         <RegisterFilters undertakers={lookups.undertakers} agents={lookups.agents} />
       </Card>
 
-      <Card className="overflow-hidden">
-        <div className="overflow-x-auto">
+      <Card className="flex min-h-0 flex-1 flex-col overflow-hidden">
+        <div className="min-h-0 flex-1 overflow-auto">
           <table className="w-full min-w-[820px] text-left text-sm">
-            <thead>
-              <tr className="border-b border-brand-100 bg-brand-50 text-xs uppercase tracking-wide text-brand-500">
-                <th className="px-4 py-3 font-semibold">Tag</th>
-                <th className="px-4 py-3 font-semibold">Deceased Name</th>
-                <th className="px-4 py-3 font-semibold">Gender</th>
-                <th className="px-4 py-3 font-semibold">Undertaker</th>
-                <th className="px-4 py-3 font-semibold">Booked In</th>
-                <th className="px-4 py-3 font-semibold">Days In</th>
-                <th className="px-4 py-3 font-semibold">Shelf</th>
-                <th className="px-4 py-3 font-semibold">Paid</th>
-                <th className="px-4 py-3 font-semibold">Status</th>
-                <th className="px-4 py-3 text-right font-semibold">Action</th>
+            <thead className="sticky top-0 z-10 border-b border-brand-100 bg-brand-50 text-xs uppercase tracking-wide text-brand-500 shadow-sm">
+              <tr>
+                <th className="bg-brand-50 px-4 py-3 font-semibold">Tag</th>
+                <th className="bg-brand-50 px-4 py-3 font-semibold">Deceased Name</th>
+                <th className="bg-brand-50 px-4 py-3 font-semibold">Gender</th>
+                <th className="bg-brand-50 px-4 py-3 font-semibold">Undertaker</th>
+                <th className="bg-brand-50 px-4 py-3 font-semibold">Booked In</th>
+                <th className="bg-brand-50 px-4 py-3 font-semibold">Days In</th>
+                <th className="bg-brand-50 px-4 py-3 font-semibold">Shelf</th>
+                <th className="bg-brand-50 px-4 py-3 font-semibold">Paid</th>
+                <th className="bg-brand-50 px-4 py-3 font-semibold">Status</th>
+                <th className="bg-brand-50 px-4 py-3 text-right font-semibold">Action</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-brand-100">
+            <tbody className="divide-y divide-brand-100 bg-white">
               {rows.length === 0 && (
                 <tr>
                   <td colSpan={10} className="px-4 py-12 text-center text-brand-400">

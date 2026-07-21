@@ -39,23 +39,97 @@ body {
     size: A4 landscape;
     margin: 12mm;
   }
+
+  /* Critical: allow multi-page output (app uses h-screen / overflow-hidden) */
+  html,
   body {
-    background: #fff;
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+    background: #fff !important;
   }
+  /* App chrome / page shells that clip to one viewport */
+  body .h-screen,
+  body [class*="h-screen"],
+  body [class*="overflow-hidden"],
+  body [class*="overflow-y-auto"],
+  body [class*="overflow-auto"],
+  body [class*="min-h-0"] {
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+  }
+
   .no-print {
     display: none !important;
   }
   .print-only {
     display: block !important;
   }
-  .print-container {
+  .print-break {
+    page-break-after: always;
+  }
+
+  /* ---- Print preview path ---- */
+  body.print-preview-open > *:not(.print-preview-root) {
+    display: none !important;
+  }
+  body.print-preview-open .print-preview-root {
+    position: static !important;
+    inset: auto !important;
+    display: block !important;
+    background: #fff !important;
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+  }
+  body.print-preview-open .print-preview-scroll {
+    display: block !important;
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+    padding: 0 !important;
+  }
+  body.print-preview-open .print-preview-sheet {
+    display: block !important;
+    box-shadow: none !important;
+    margin: 0 !important;
+    max-width: none !important;
+    width: 100% !important;
+    padding: 0 !important;
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+  }
+  /* Expand cloned sticky/scroll/flex layouts so all rows print */
+  body.print-preview-open .print-preview-sheet,
+  body.print-preview-open .print-preview-sheet * {
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+  }
+  body.print-preview-open .print-preview-sheet .sticky {
+    position: static !important;
+  }
+
+  /* ---- Direct print (no preview) ---- */
+  body:not(.print-preview-open) .print-container {
     box-shadow: none !important;
     border: none !important;
     margin: 0 !important;
     padding: 0 !important;
+    overflow: visible !important;
+    height: auto !important;
+    max-height: none !important;
   }
-  .print-break {
-    page-break-after: always;
+  body:not(.print-preview-open) .print-container,
+  body:not(.print-preview-open) .print-container * {
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+  }
+  body:not(.print-preview-open) .print-container .sticky {
+    position: static !important;
   }
 }
 

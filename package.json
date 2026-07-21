@@ -3,8 +3,9 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev",
+    "dev": "next dev --turbo -p 3012 -H 127.0.0.1",
     "build": "prisma generate && prisma migrate deploy && next build",
+    "build:ci": "prisma generate && next build",
     "postinstall": "prisma generate",
     "start": "next start",
     "lint": "next lint",
@@ -13,6 +14,9 @@
     "db:push": "prisma db push",
     "db:seed": "tsx prisma/seed.ts",
     "db:reset": "prisma migrate reset --force",
+    "db:wipe-test": "tsx scripts/wipe-test-data.ts",
+    "db:import-dry-run": "py -3 scripts/import_access_dry_run.py",
+    "db:import-apply": "py -3 scripts/import_access_apply.py --apply",
     "setup": "prisma generate && prisma migrate deploy && tsx prisma/seed.ts"
   },
   "prisma": {

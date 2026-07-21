@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import type { ActionResult } from "@/app/actions";
+import { requirePermission } from "@/lib/auth/session";
 
 export type LookupKind = "agent" | "undertaker" | "client" | "collectPlace";
 
@@ -17,6 +18,8 @@ export async function createLookup(
   kind: LookupKind,
   name: string,
 ): Promise<ActionResult> {
+  const auth = await requirePermission("manageSettings");
+  if (!auth.ok) return { ok: false, error: auth.error };
   const trimmed = name.trim();
   if (!trimmed) return { ok: false, error: "Name is required" };
   try {
@@ -48,6 +51,8 @@ export async function updateLookup(
   id: number,
   name: string,
 ): Promise<ActionResult> {
+  const auth = await requirePermission("manageSettings");
+  if (!auth.ok) return { ok: false, error: auth.error };
   const trimmed = name.trim();
   if (!trimmed) return { ok: false, error: "Name is required" };
   try {
@@ -73,6 +78,8 @@ export async function updateLookup(
 }
 
 export async function deleteLookup(kind: LookupKind, id: number): Promise<ActionResult> {
+  const auth = await requirePermission("manageSettings");
+  if (!auth.ok) return { ok: false, error: auth.error };
   try {
     switch (kind) {
       case "agent":
